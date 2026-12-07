@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>World Clock – Pakistan Standard Time</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600&family=Share+Tech+Mono&display=swap">
+<style>
+:root{--bg:#07130e;--surface:#0e2118;--line:#1d4030;--text:#e6f5ec;--muted:#86a897;--accent:#2fe08a;--on-accent:#04140b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="amber"]{--bg:#161006;--surface:#241a0b;--line:#4a3615;--text:#fbefd9;--muted:#b49a6c;--accent:#ffb020;--on-accent:#1a1100}
+:root[data-theme="ocean"]{--bg:#06121c;--surface:#0b2030;--line:#17405c;--text:#e3f2fb;--muted:#7fa6bf;--accent:#3cb8ff;--on-accent:#04121c}
+:root[data-theme="rose"]{--bg:#190a12;--surface:#2a1220;--line:#552440;--text:#fbe6f0;--muted:#b88aa3;--accent:#ff5c9d;--on-accent:#1c0510}
+:root[data-theme="violet"]{--bg:#0f0a1e;--surface:#1a1233;--line:#3a2a6b;--text:#ece6fb;--muted:#9d90c4;--accent:#a47bff;--on-accent:#100828}
+:root[data-theme="paper"]{--bg:#f1f3ee;--surface:#ffffff;--line:#cfd6cb;--text:#14201a;--muted:#5d6e63;--accent:#0a7a45;--on-accent:#ffffff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Chakra Petch",system-ui,sans-serif;min-height:100vh;transition:background .3s,color .3s}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+h1{font-size:1.1rem;font-weight:600;margin:0;color:var(--muted)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.swatches{display:flex;gap:8px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{outline:2px solid var(--text);outline-offset:2px}
+button,select{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+button:focus-visible,select:focus-visible,.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{max-width:200px}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 24px;margin-bottom:22px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.hero .place{font-size:1.05rem;color:var(--muted)}
+.hero .place b{color:var(--accent);font-weight:600}
+.big{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:clamp(3rem,13vw,7.5rem);line-height:1;color:var(--accent);letter-spacing:.02em;text-shadow:0 0 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+.big small{font-size:.28em;margin-left:.3em;color:var(--muted)}
+.date{margin-top:8px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card .name{font-weight:600}
+.card .off{font-size:.8rem;color:var(--muted)}
+.t{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:2.2rem;color:var(--accent);margin:10px 0 2px}
+.t small{font-size:.45em;color:var(--muted);margin-left:4px}
+.card .d{font-size:.85rem;color:var(--muted)}
+.spk{padding:5px 9px;font-size:.85rem}
+.status{margin-top:18px;min-height:1.4em;color:var(--muted);font-size:.9rem}
+.day{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--muted)}
+.day.on{background:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>World clock dashboard</h1>
+    <div class="tools">
+      <div class="swatches" id="swatches" role="group" aria-label="Colour theme"></div>
+      <button id="fmt" aria-label="Switch 12 or 24 hour format">12h</button>
+    </div>
+  </header>
+
+  <section class="hero" aria-label="Pakistan Standard Time">
+    <div>
+      <div class="place"><b>Pakistan Standard Time</b> · Karachi, Islamabad, Lahore · UTC+5</div>
+      <div class="big" id="pk-time" aria-live="off">--:--:--</div>
+      <div class="date" id="pk-date"></div>
+    </div>
+    <div class="tools" style="flex-direction:column;align-items:stretch">
+      <button class="primary" id="speak-pk">Speak Pakistan time</button>
+      <button id="speak-all">Speak all countries</button>
+      <button id="mic">Ask by voice</button>
+    </div>
+  </section>
+
+  <div class="tools" style="margin-bottom:14px">
+    <label for="voice" class="off" style="color:var(--muted)">Voice</label>
+    <select id="voice"></select>
+    <label for="rate" style="color:var(--muted)">Speed</label>
+    <input type="range" id="rate" min="0.7" max="1.3" step="0.1" value="1" style="accent-color:var(--accent)">
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="status" id="status" role="status">Tap a speaker button, or press “Ask by voice” and say, for example, “What time is it in Tokyo?”</div>
+</div>
+
+<script>
+const ZONES=[
+ {id:"pk",city:"Pakistan",tz:"Asia/Karachi",say:"Pakistan"},
+ {id:"uae",city:"Dubai, UAE",tz:"Asia/Dubai",say:"Dubai, United Arab Emirates",keys:["dubai","uae","emirates"]},
+ {id:"sa",city:"Riyadh, Saudi Arabia",tz:"Asia/Riyadh",say:"Riyadh, Saudi Arabia",keys:["riyadh","saudi"]},
+ {id:"in",city:"New Delhi, India",tz:"Asia/Kolkata",say:"India",keys:["india","delhi"]},
+ {id:"cn",city:"Beijing, China",tz:"Asia/Shanghai",say:"China",keys:["china","beijing"]},
+ {id:"jp",city:"Tokyo, Japan",tz:"Asia/Tokyo",say:"Japan",keys:["japan","tokyo"]},
+ {id:"au",city:"Sydney, Australia",tz:"Australia/Sydney",say:"Australia",keys:["australia","sydney"]},
+ {id:"tr",city:"Istanbul, Türkiye",tz:"Europe/Istanbul",say:"Turkey",keys:["turkey","istanbul","türkiye"]},
+ {id:"ru",city:"Moscow, Russia",tz:"Europe/Moscow",say:"Russia",keys:["russia","moscow"]},
+ {id:"de",city:"Berlin, Germany",tz:"Europe/Berlin",say:"Germany",keys:["germany","berlin"]},
+ {id:"uk",city:"London, UK",tz:"Europe/London",say:"the United Kingdom",keys:["london","uk","england","britain"]},
+ {id:"us",city:"New York, USA",tz:"America/New_York",say:"New York, United States",keys:["new york","usa","america","united states"]},
+ {id:"ca",city:"Toronto, Canada",tz:"America/Toronto",say:"Canada",keys:["canada","toronto"]},
+ {id:"br",city:"São Paulo, Brazil",tz:"America/Sao_Paulo",say:"Brazil",keys:["brazil","paulo"]}
+];
+let is24=false, utter=null;
+const $=s=>document.querySelector(s), status=m=>$("#status").textContent=m;
+
+function parts(tz,d){
+  const f=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",weekday:"short"});
+  const o={};f.formatToParts(d).forEach(p=>o[p.type]=p.value);return o;
+}
+function wall(tz,d){const p=parts(tz,d);return Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute,+p.second);}
+function fmt(p){
+  const h=+p.hour; if(is24) return {t:`${p.hour}:${p.minute}:${p.second}`,ap:""};
+  return {t:`${String(h%12||12).padStart(2,"0")}:${p.minute}:${p.second}`,ap:h>=12?"PM":"AM"};
+}
+function dateStr(tz,d){return new Intl.DateTimeFormat("en-GB",{timeZone:tz,weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);}
+function offText(z,d){
+  const diff=Math.round((wall(z.tz,d)-wall("Asia/Karachi",d))/60000);
+  if(!diff) return "Same time as Pakistan";
+  const a=Math.abs(diff),h=Math.floor(a/60),m=a%60;
+  return `${h}h${m?" "+m+"m":""} ${diff>0?"ahead of":"behind"} Pakistan`;
+}
+function spoken(z,d){
+  const p=parts(z.tz,d),h=+p.hour,m=+p.minute;
+  let t;
+  if(is24) t=`${p.hour} ${m? p.minute : "hundred hours"}`;
+  else t=`${h%12||12}${m?":"+p.minute:" o'clock"} ${h>=12?"PM":"AM"}`;
+  return `The time in ${z.say} is ${t}`;
+}
+
+// build grid
+const grid=$("#grid");
+ZONES.slice(1).forEach(z=>{
+  const c=document.createElement("div");c.className="card";c.id="c-"+z.id;
+  c.innerHTML=`<div class="top"><div><div class="name">${z.city}</div><div class="off"></div></div><button class="spk" aria-label="Speak time in ${z.city}">🔊</button></div><div class="t"></div><div class="d"></div>`;
+  c.querySelector(".spk").onclick=()=>speak([z]);
+  grid.appendChild(c);
+});
+
+function tick(){
+  const d=new Date();
+  const pk=parts("Asia/Karachi",d),f=fmt(pk);
+  $("#pk-time").innerHTML=f.t+(f.ap?`<small>${f.ap}</small>`:"");
+  $("#pk-date").textContent=dateStr("Asia/Karachi",d);
+  ZONES.slice(1).forEach(z=>{
+    const c=$("#c-"+z.id),p=parts(z.tz,d),x=fmt(p),h=+p.hour;
+    c.querySelector(".t").innerHTML=x.t+(x.ap?`<small>${x.ap}</small>`:"");
+    c.querySelector(".off").textContent=offText(z,d);
+    c.querySelector(".d").innerHTML=`<span class="day ${h>=6&&h<18?"on":""}"></span>${dateStr(z.tz,d).replace(/ \d{4}$/,"")} · ${h>=6&&h<18?"Daytime":"Night"}`;
+  });
+}
+tick();setInterval(tick,1000);
+
+// themes
+const THEMES=[["emerald","#2fe08a"],["amber","#ffb020"],["ocean","#3cb8ff"],["rose","#ff5c9d"],["violet","#a47bff"],["paper","#f1f3ee"]];
+const sws=$("#swatches");
+function setTheme(n){
+  document.documentElement.setAttribute("data-theme",n);
+  sws.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===n));
+  try{localStorage.setItem("wc-theme",n)}catch(e){}
+}
+THEMES.forEach(([n,c])=>{
+  const b=document.createElement("button");b.className="sw";b.dataset.n=n;b.style.background=c;b.title=n;b.setAttribute("aria-label",n+" theme");
+  b.onclick=()=>setTheme(n);sws.appendChild(b);
+});
+let saved="emerald";try{saved=localStorage.getItem("wc-theme")||saved}catch(e){}
+setTheme(saved);
+
+$("#fmt").onclick=e=>{is24=!is24;e.target.textContent=is24?"24h":"12h";tick();};
+
+// voice
+const synth=window.speechSynthesis;
+function loadVoices(){
+  if(!synth) return;
+  const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const sel=$("#voice");sel.innerHTML="";
+  (vs.length?vs:synth.getVoices()).forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o);});
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices;}else status("Speech is not supported in this browser.");
+function speak(list){
+  if(!synth){status("Speech is not supported in this browser.");return;}
+  synth.cancel();
+  const d=new Date(),name=$("#voice").value,v=synth.getVoices().find(x=>x.name===name);
+  list.forEach(z=>{
+    const u=new SpeechSynthesisUtterance(spoken(z,d));
+    if(v){u.voice=v;u.lang=v.lang;} u.rate=+$("#rate").value;
+    u.onstart=()=>status("🔊 "+u.text);
+    synth.speak(u);
+  });
+}
+$("#speak-pk").onclick=()=>speak([ZONES[0]]);
+$("#speak-all").onclick=()=>speak(ZONES);
+
+// voice commands
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=$("#mic");
+if(!SR){mic.style.display="none";}
+else{
+  const rec=new SR();rec.lang="en-US";rec.interimResults=false;
+  mic.onclick=()=>{try{rec.start();mic.textContent="Listening…";}catch(e){}};
+  rec.onend=()=>mic.textContent="Ask by voice";
+  rec.onerror=e=>status("Microphone: "+e.error+". Allow mic access and try again.");
+  rec.onresult=e=>{
+    const q=e.results[0][0].transcript.toLowerCase();status("Heard: “"+q+"”");
+    if(/\b(all|every|everyone)\b/.test(q)){speak(ZONES);return;}
+    const hit=ZONES.filter(z=>z.id!=="pk"&&z.keys.some(k=>q.includes(k)));
+    speak(hit.length?hit:[ZONES[0]]);
+  };
+}
+</script>
+</body>
+</html>
